@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Attempt</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+  text-align: center;
+  overflow: hidden;
+  transition: background 1s ease;
+}
+
+#door {
+  font-size: 80px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s linear, font-size 0.15s ease;
+}
+
+#text {
+  margin-top: 20px;
+  font-size: 22px;
+  min-height: 40px;
+  letter-spacing: 2px;
+}
+
+#final {
+  position: absolute;
+  font-size: 60px;
+  font-weight: 800;
+  opacity: 0;
+  transform: scale(0.5);
+  text-shadow: 0 0 40px white;
+}
+
+.flash {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flower {
+  position: absolute;
+  font-size: 30px;
+  pointer-events: none;
+}
+
+@keyframes burst {
+  0% { transform: translate(0,0) scale(0.5); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(1.4); opacity: 0; }
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(-20vh); opacity: 0; }
+}
+
+@keyframes slam {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+</style>
+</head>
+<body>
+
+<div id="door">🚪</div>
+<div id="text">knock.</div>
+<div id="final">for shanvi mam.</div>
+<div class="flash" id="flash"></div>
+
+<script>
+let knocks = 0;
+const door = document.getElementById("door");
+const text = document.getElementById("text");
+const final = document.getElementById("final");
+const flash = document.getElementById("flash");
+
+door.addEventListener("click", function() {
+  knocks++;
+
+  door.style.fontSize = (80 + knocks * 8) + "px";
+
+  let intensity = knocks * 4;
+  door.style.transform =
+    "translate(" + (Math.random()*intensity-intensity/2) + "px," +
+                   (Math.random()*intensity-intensity/2) + "px)";
+
+  if (knocks === 1) text.innerHTML = "knock.";
+  if (knocks === 2) text.innerHTML = "knock knock.";
+  if (knocks === 3) text.innerHTML = "KNOCK KNOCK.";
+  if (knocks === 4) text.innerHTML = "KNOCK KNOCK KNOCK.";
+  if (knocks === 5) text.innerHTML = "who's there?";
+  if (knocks === 6) text.innerHTML = "flower delivery.";
+  if (knocks === 7) text.innerHTML = "for who?";
+  if (knocks === 8) explode();
+});
+
+function explode() {
+
+  door.style.display = "none";
+  text.innerHTML = "";
+
+  // white flash
+  flash.style.opacity = "1";
+  setTimeout(() => flash.style.opacity = "0", 200);
+
+  setTimeout(function() {
+
+    document.body.style.background =
+      "radial-gradient(circle at center, #ff9ecf, #ff1493)";
+
+    // massive center explosion
+    for (let i = 0; i < 160; i++) {
+      let flower = document.createElement("div");
+      flower.className = "flower";
+      flower.innerHTML = ["🌸","🌷","🌼"][Math.floor(Math.random()*3)];
+      flower.style.left = "50%";
+      flower.style.top = "50%";
+
+      let x = (Math.random() - 0.5) * window.innerWidth;
+      let y = (Math.random() - 0.5) * window.innerHeight;
+
+      flower.style.setProperty("--x", x + "px");
+      flower.style.setProperty("--y", y + "px");
+      flower.style.animation = "burst 1s ease-out forwards";
+
+      document.body.appendChild(flower);
+      setTimeout(() => flower.remove(), 1000);
+    }
+
+    // slam text in
+    setTimeout(function() {
+      final.style.opacity = "1";
+      final.style.animation = "slam 0.8s ease forwards";
+      startFlowerStorm();
+    }, 400);
+
+  }, 200);
+}
+
+function startFlowerStorm() {
+  setInterval(function() {
+    let flower = document.createElement("div");
+    flower.className = "flower";
+    flower.innerHTML = ["🌸","🌷","🌼"][Math.floor(Math.random()*3)];
+    flower.style.left = Math.random() * 100 + "vw";
+    flower.style.animation = "float 5s linear forwards";
+    document.body.appendChild(flower);
+    setTimeout(() => flower.remove(), 5000);
+  }, 150);
+}
+</script>
+
+</body>
+</html>
